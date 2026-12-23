@@ -50,15 +50,19 @@ export default function ExpenseFormScreen() {
     router.back();
   }
 
+  // On the web, Alert buttons and window.confirm may not work (for example in an
+  // embedded preview), so the Delete button asks "tap again" in the page instead.
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
   function handleDelete() {
     if (!existing) return;
     const remove = () => {
       deleteExpense(existing.id);
       router.back();
     };
-    // Alert with buttons does not work on web, so use the browser's confirm there.
     if (Platform.OS === 'web') {
-      if (window.confirm('Delete this expense?')) remove();
+      if (confirmingDelete) remove();
+      else setConfirmingDelete(true);
       return;
     }
     Alert.alert('Delete expense', `Delete "${existing.title}"?`, [
@@ -120,7 +124,7 @@ export default function ExpenseFormScreen() {
         </Pressable>
         {!isNew && (
           <Pressable style={styles.delete} onPress={handleDelete}>
-            <Text style={styles.deleteText}>Delete</Text>
+            <Text style={styles.deleteText}>{confirmingDelete ? 'Tap again to delete' : 'Delete'}</Text>
           </Pressable>
         )}
       </ScrollView>
