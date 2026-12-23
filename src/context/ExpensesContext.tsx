@@ -18,7 +18,7 @@ interface ExpensesContextValue {
 
   rates: RatesSnapshot;
   ratesLoading: boolean;
-  ratesError: string | null;
+  ratesFailed: boolean; // true when the last update failed (e.g. offline)
   refreshRates: () => Promise<void>;
 }
 
@@ -32,18 +32,18 @@ export function ExpensesProvider({ children }: { children: ReactNode }) {
   const [displayCurrency, setDisplayCurrencyState] = useState<Currency>('JPY');
   const [rates, setRates] = useState<RatesSnapshot>(FALLBACK_RATES);
   const [ratesLoading, setRatesLoading] = useState(false);
-  const [ratesError, setRatesError] = useState<string | null>(null);
+  const [ratesFailed, setRatesFailed] = useState(false);
 
   // Download new rates. If that fails (offline), keep whatever we already have.
   const refreshRates = useCallback(async () => {
     setRatesLoading(true);
-    setRatesError(null);
+    setRatesFailed(false);
     try {
       const fresh = await fetchRates();
       setRates(fresh);
       await storage.saveRates(fresh);
     } catch {
-      setRatesError('Could not update rates. Using saved rates.');
+      setRatesFailed(true);
     } finally {
       setRatesLoading(false);
     }
@@ -103,11 +103,11 @@ export function ExpensesProvider({ children }: { children: ReactNode }) {
       setDisplayCurrency,
       rates,
       ratesLoading,
-      ratesError,
+      ratesFailed,
       refreshRates,
     }),
     [ready, expenses, addExpense, updateExpense, deleteExpense, displayCurrency,
-      setDisplayCurrency, rates, ratesLoading, ratesError, refreshRates],
+      setDisplayCurrency, rates, ratesLoading, ratesFailed, refreshRates],
   );
 
   return <ExpensesContext.Provider value={value}>{children}</ExpensesContext.Provider>;

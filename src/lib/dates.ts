@@ -29,13 +29,14 @@ export function shiftMonth(key: string, n: number): string {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** '2026-12' -> 'Dec 2026' */
-export function monthLabel(key: string): string {
+/** '2026-12' -> 'Dec 2026' (en) or '2026年12月' (ja) */
+export function monthLabel(key: string, language: 'en' | 'ja' = 'en'): string {
   const [y, m] = key.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${y}`;
+  return language === 'ja' ? `${y}年${m}月` : `${MONTHS[m - 1]} ${y}`;
 }
 
-/** '2026-12' -> 'Dec' */
-export function shortMonthLabel(key: string): string {
-  return MONTHS[Number(key.slice(5, 7)) - 1];
+/** '2026-12' -> 'Dec' (en) or '12月' (ja) */
+export function shortMonthLabel(key: string, language: 'en' | 'ja' = 'en'): string {
+  const m = Number(key.slice(5, 7));
+  return language === 'ja' ? `${m}月` : MONTHS[m - 1];
 }

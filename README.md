@@ -14,6 +14,7 @@ Built with Expo SDK 58, Expo Router, TypeScript and AsyncStorage.
 - Live exchange rates from a free API (no key), cached on the phone
 - Works offline: uses the saved rates, or rough built-in rates on the very first launch
 - Quick converter between JPY, THB and MMK
+- Japanese / English: tap the 日本語 / EN button in the header (the choice is saved)
 - Unit tests for the money maths and a smoke test of the whole app (Jest + Testing Library)
 
 ## Run it on your phone (Expo Go)
@@ -50,6 +51,7 @@ src/
     expense/[id].tsx        Add form (id = "new") and edit form
   components/               Reusable UI: BarChart, CurrencyPicker, DateField, ...
   context/ExpensesContext.tsx   App state (expenses, currency, rates) in one place
+  i18n/                     Japanese and English text, and the language switch
   lib/                      Plain functions, no React: currency, dates, stats, rates API
   storage/storage.ts        AsyncStorage read/write
   constants/                Categories and theme colors
@@ -68,6 +70,9 @@ src/
   older than 12 hours. If the request fails, it keeps the cached rates and shows a message.
 - **Dates** are stored as `'YYYY-MM-DD'` strings, which avoids time zone bugs and makes month grouping a simple `slice(0, 7)`.
 - **Charts** are plain `View`s whose size is `value / max`. No chart library needed.
+- **Two languages without a library:** all text lives in `src/i18n/strings.ts`. The Japanese dictionary
+  has the type of the English one, so TypeScript reports any missing translation. Screens call `useLanguage()`
+  and read `t.form.title` and so on.
 - **Logic is kept out of screens** (`src/lib/`), which makes it easy to unit test.
 
 ## Exchange rate source
@@ -82,7 +87,6 @@ It updates once a day. Note: its MMK rate follows the official rate, which can b
 - Monthly budget with a warning when close to it
 - Export to CSV
 - Dark mode
-- Japanese / English text (i18n)
 
 ## License
 

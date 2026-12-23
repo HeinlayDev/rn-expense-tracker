@@ -6,6 +6,7 @@ import { ExpenseRow } from '../../components/ExpenseRow';
 import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { colors, spacing } from '../../constants/theme';
 import { useExpenses } from '../../context/ExpensesContext';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { formatMoney } from '../../lib/currency';
 import { monthKey, today } from '../../lib/dates';
 import { expensesInMonth, sortExpenses, totalIn } from '../../lib/stats';
@@ -13,6 +14,7 @@ import { expensesInMonth, sortExpenses, totalIn } from '../../lib/stats';
 export default function ExpensesScreen() {
   const router = useRouter();
   const { ready, expenses, displayCurrency, rates } = useExpenses();
+  const { t } = useLanguage();
   const [month, setMonth] = useState(monthKey(today()));
 
   // useMemo: only recompute when the inputs change.
@@ -39,14 +41,14 @@ export default function ExpensesScreen() {
           <View>
             <MonthSwitcher month={month} onChange={setMonth} />
             <View style={styles.totalCard}>
-              <Text style={styles.totalLabel}>Spent this month</Text>
+              <Text style={styles.totalLabel}>{t.list.spentThisMonth}</Text>
               <Text style={styles.totalValue}>{formatMoney(total, displayCurrency)}</Text>
-              <Text style={styles.totalLabel}>{monthExpenses.length} expenses</Text>
+              <Text style={styles.totalLabel}>{t.list.expenseCount(monthExpenses.length)}</Text>
             </View>
           </View>
         }
         ListEmptyComponent={
-          <Text style={styles.empty}>No expenses this month yet. Tap + to add one.</Text>
+          <Text style={styles.empty}>{t.list.empty}</Text>
         }
         renderItem={({ item }) => (
           <ExpenseRow
@@ -60,7 +62,7 @@ export default function ExpensesScreen() {
       <Pressable
         style={styles.fab}
         onPress={() => router.push({ pathname: '/expense/[id]', params: { id: 'new' } })}
-        accessibilityLabel="Add expense"
+        accessibilityLabel={t.list.add}
       >
         <Ionicons name="add" size={30} color="#fff" />
       </Pressable>

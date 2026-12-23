@@ -5,12 +5,14 @@ import { MonthSwitcher } from '../../components/MonthSwitcher';
 import { getCategory } from '../../constants/categories';
 import { colors, spacing } from '../../constants/theme';
 import { useExpenses } from '../../context/ExpensesContext';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { formatMoney } from '../../lib/currency';
 import { monthKey, shortMonthLabel, today } from '../../lib/dates';
 import { expensesInMonth, monthlyTotals, totalIn, totalsByCategory } from '../../lib/stats';
 
 export default function SummaryScreen() {
   const { expenses, displayCurrency, rates } = useExpenses();
+  const { t, language } = useLanguage();
   const [month, setMonth] = useState(monthKey(today()));
 
   const inMonth = useMemo(() => expensesInMonth(expenses, month), [expenses, month]);
@@ -20,7 +22,7 @@ export default function SummaryScreen() {
     const cat = getCategory(c.category);
     const percent = total > 0 ? Math.round((c.total / total) * 100) : 0;
     return {
-      label: cat.label,
+      label: t.categories[cat.id],
       value: c.total,
       valueLabel: `${formatMoney(c.total, displayCurrency)} (${percent}%)`,
       color: cat.color,
@@ -28,7 +30,7 @@ export default function SummaryScreen() {
   });
 
   const monthBars = monthlyTotals(expenses, month, 6, displayCurrency, rates.rates).map((m) => ({
-    label: shortMonthLabel(m.month),
+    label: shortMonthLabel(m.month, language),
     value: m.total,
     valueLabel: formatMoney(m.total, displayCurrency),
   }));
@@ -38,21 +40,21 @@ export default function SummaryScreen() {
       <MonthSwitcher month={month} onChange={setMonth} />
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Total</Text>
+        <Text style={styles.cardTitle}>{t.summary.total}</Text>
         <Text style={styles.big}>{formatMoney(total, displayCurrency)}</Text>
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>By category</Text>
+        <Text style={styles.cardTitle}>{t.summary.byCategory}</Text>
         {categoryBars.length > 0 ? (
           <HorizontalBars items={categoryBars} />
         ) : (
-          <Text style={styles.muted}>No expenses in this month.</Text>
+          <Text style={styles.muted}>{t.summary.noExpenses}</Text>
         )}
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Last 6 months</Text>
+        <Text style={styles.cardTitle}>{t.summary.lastSixMonths}</Text>
         <ColumnChart items={monthBars} />
       </View>
     </ScrollView>

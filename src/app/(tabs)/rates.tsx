@@ -4,17 +4,21 @@ import { CurrencyPicker } from '../../components/CurrencyPicker';
 import { colors, spacing } from '../../constants/theme';
 import { useExpenses } from '../../context/ExpensesContext';
 import { CURRENCIES, convert, formatMoney } from '../../lib/currency';
-import type { Currency } from '../../types';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { LOCALE } from '../../i18n/strings';
+import type { Language, Strings } from '../../i18n/strings';
+import type { Currency, RatesSnapshot } from '../../types';
 
-function describeSource(source: string, updatedAt: number): string {
-  if (source === 'fallback') return 'Built-in rough rates (go online once to update)';
-  const when = new Date(updatedAt).toLocaleString();
-  return source === 'api' ? `Updated ${when}` : `Saved rates from ${when}`;
+function describeSource(rates: RatesSnapshot, t: Strings, language: Language): string {
+  if (rates.source === 'fallback') return t.rates.fallback;
+  const when = new Date(rates.updatedAt).toLocaleString(LOCALE[language]);
+  return rates.source === 'api' ? t.rates.updated(when) : t.rates.saved(when);
 }
 
 export default function RatesScreen() {
-  const { displayCurrency, setDisplayCurrency, rates, ratesLoading, ratesError, refreshRates } =
+  const { displayCurrency, setDisplayCurrency, rates, ratesLoading, ratesFailed, refreshRates } =
     useExpenses();
+  const { t, language } = useLanguage();
 
   // A small converter, so the user can check a price quickly.
   const [amount, setAmount] = useState('1000');
@@ -24,18 +28,18 @@ export default function RatesScreen() {
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Show totals in</Text>
+        <Text style={styles.cardTitle}>{t.rates.showTotalsIn}</Text>
         <CurrencyPicker value={displayCurrency} onChange={setDisplayCurrency} />
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Converter</Text>
+        <Text style={styles.cardTitle}>{t.rates.converter}</Text>
         <TextInput
           style={styles.input}
           value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"
-          placeholder="Amount"
+          placeholder={t.rates.amount}
         />
         <CurrencyPicker value={from} onChange={setFrom} />
         <View style={{ marginTop: spacing.md }}>
@@ -48,17 +52,17 @@ export default function RatesScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Exchange rates</Text>
+        <Text style={styles.cardTitle}>{t.rates.exchangeRates}</Text>
         {CURRENCIES.map((c) => (
-          <Text key={c} style={styles.rate}>1 USD = {rates.rates[c].toLocaleString()} {c}</Text>
+          <Text key={c} style={styles.rate}>1 USD = {rates.rates[c].toLocaleString(LOCALE[language])} {c}</Text>
         ))}
-        <Text style={styles.muted}>{describeSource(rates.source, rates.updatedAt)}</Text>
-        {ratesError && <Text style={styles.error}>{ratesError}</Text>}
+        <Text style={styles.muted}>{describeSource(rates, t, language)}</Text>
+        {ratesFailed && <Text style={styles.error}>{t.rates.failed}</Text>}
         <Pressable style={styles.button} onPress={refreshRates} disabled={ratesLoading}>
           {ratesLoading ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <Text style={styles.buttonText}>Update rates</Text>
+            <Text style={styles.buttonText}>{t.rates.update}</Text>
           )}
         </Pressable>
       </View>

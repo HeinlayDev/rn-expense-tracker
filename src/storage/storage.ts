@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Currency, Expense, RatesSnapshot } from '../types';
+import type { Language } from '../i18n/strings';
 
 // One key per kind of data. The "v1" lets us change the shape later
 // without crashing on old saved data.
@@ -7,6 +8,7 @@ const KEYS = {
   expenses: 'expenses:v1',
   displayCurrency: 'displayCurrency:v1',
   rates: 'rates:v1',
+  language: 'language:v1',
 };
 
 async function readJson<T>(key: string): Promise<T | null> {
@@ -36,4 +38,7 @@ export const storage = {
 
   loadRates: () => readJson<RatesSnapshot>(KEYS.rates),
   saveRates: (r: RatesSnapshot) => writeJson(KEYS.rates, r),
+
+  loadLanguage: () => readJson<Language>(KEYS.language),
+  saveLanguage: (l: Language) => writeJson(KEYS.language, l),
 };

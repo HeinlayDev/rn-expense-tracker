@@ -33,3 +33,13 @@ it('shows an error for an empty form', async () => {
   await fireEvent.press(await screen.findByText('Add expense'));
   expect(screen.getByText('Please enter a title.')).toBeTruthy();
 });
+
+it('switches the app to Japanese', async () => {
+  await renderRouter('./src/app');
+  expect(await screen.findByText('Spent this month')).toBeTruthy();
+
+  await fireEvent.press(screen.getByLabelText('Switch language / 言語を切り替え'));
+
+  expect(await screen.findByText('今月の支出')).toBeTruthy();
+  expect(screen.getAllByText('支出').length).toBeGreaterThan(0); // header and tab title
+});

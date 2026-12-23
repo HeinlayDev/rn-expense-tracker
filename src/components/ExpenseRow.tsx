@@ -4,6 +4,7 @@ import type { Currency, Expense, RatesSnapshot } from '../types';
 import { getCategory } from '../constants/categories';
 import { convert, formatMoney } from '../lib/currency';
 import { colors, spacing } from '../constants/theme';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface Props {
   expense: Expense;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function ExpenseRow({ expense, displayCurrency, rates, onPress }: Props) {
+  const { t } = useLanguage();
   const category = getCategory(expense.category);
   const showConverted = expense.currency !== displayCurrency;
 
@@ -23,7 +25,7 @@ export function ExpenseRow({ expense, displayCurrency, rates, onPress }: Props) 
       </View>
       <View style={styles.middle}>
         <Text style={styles.title} numberOfLines={1}>{expense.title}</Text>
-        <Text style={styles.sub}>{category.label} · {expense.date}</Text>
+        <Text style={styles.sub}>{t.categories[category.id]} · {expense.date}</Text>
       </View>
       <View style={styles.right}>
         <Text style={styles.amount}>{formatMoney(expense.amount, expense.currency)}</Text>

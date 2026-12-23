@@ -17,6 +17,7 @@ import { DateField } from '../../components/DateField';
 import { CATEGORIES } from '../../constants/categories';
 import { colors, spacing } from '../../constants/theme';
 import { useExpenses } from '../../context/ExpensesContext';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { today } from '../../lib/dates';
 import type { CategoryId, Currency } from '../../types';
 
@@ -25,6 +26,7 @@ export default function ExpenseFormScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { expenses, addExpense, updateExpense, deleteExpense, displayCurrency } = useExpenses();
+  const { t } = useLanguage();
 
   const existing = expenses.find((e) => e.id === id);
   const isNew = !existing;
@@ -40,9 +42,9 @@ export default function ExpenseFormScreen() {
 
   function handleSave() {
     const value = Number(amount.replace(/,/g, ''));
-    if (!title.trim()) return setError('Please enter a title.');
-    if (!Number.isFinite(value) || value <= 0) return setError('Please enter an amount above 0.');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setError('Date must look like 2026-12-31.');
+    if (!title.trim()) return setError(t.form.errors.title);
+    if (!Number.isFinite(value) || value <= 0) return setError(t.form.errors.amount);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setError(t.form.errors.date);
 
     const data = { title: title.trim(), amount: value, currency, category, date, note: note.trim() || undefined };
     if (existing) updateExpense(existing.id, data);
@@ -65,20 +67,20 @@ export default function ExpenseFormScreen() {
       else setConfirmingDelete(true);
       return;
     }
-    Alert.alert('Delete expense', `Delete "${existing.title}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: remove },
+    Alert.alert(t.form.deleteAlertTitle, t.form.deleteAlertMessage(existing.title), [
+      { text: t.form.cancel, style: 'cancel' },
+      { text: t.form.delete, style: 'destructive', onPress: remove },
     ]);
   }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Stack.Screen options={{ title: isNew ? 'New expense' : 'Edit expense' }} />
+      <Stack.Screen options={{ title: isNew ? t.form.newTitle : t.form.editTitle }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.label}>Title</Text>
-        <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="e.g. Ramen lunch" />
+        <Text style={styles.label}>{t.form.title}</Text>
+        <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder={t.form.titlePlaceholder} />
 
-        <Text style={styles.label}>Amount</Text>
+        <Text style={styles.label}>{t.form.amount}</Text>
         <TextInput
           style={styles.input}
           value={amount}
@@ -88,7 +90,7 @@ export default function ExpenseFormScreen() {
         />
         <CurrencyPicker value={currency} onChange={setCurrency} />
 
-        <Text style={styles.label}>Category</Text>
+        <Text style={styles.label}>{t.form.category}</Text>
         <View style={styles.chips}>
           {CATEGORIES.map((c) => {
             const active = c.id === category;
@@ -99,32 +101,32 @@ export default function ExpenseFormScreen() {
                 style={[styles.chip, active && { backgroundColor: c.color, borderColor: c.color }]}
               >
                 <Ionicons name={c.icon} size={16} color={active ? '#fff' : c.color} />
-                <Text style={[styles.chipText, active && { color: '#fff' }]}>{c.label}</Text>
+                <Text style={[styles.chipText, active && { color: '#fff' }]}>{t.categories[c.id]}</Text>
               </Pressable>
             );
           })}
         </View>
 
-        <Text style={styles.label}>Date</Text>
+        <Text style={styles.label}>{t.form.date}</Text>
         <DateField value={date} onChange={setDate} />
 
-        <Text style={styles.label}>Note (optional)</Text>
+        <Text style={styles.label}>{t.form.note}</Text>
         <TextInput
           style={[styles.input, { minHeight: 70 }]}
           value={note}
           onChangeText={setNote}
           multiline
-          placeholder="Anything to remember"
+          placeholder={t.form.notePlaceholder}
         />
 
         {error && <Text style={styles.error}>{error}</Text>}
 
         <Pressable style={styles.save} onPress={handleSave}>
-          <Text style={styles.saveText}>{isNew ? 'Add expense' : 'Save changes'}</Text>
+          <Text style={styles.saveText}>{isNew ? t.form.add : t.form.save}</Text>
         </Pressable>
         {!isNew && (
           <Pressable style={styles.delete} onPress={handleDelete}>
-            <Text style={styles.deleteText}>{confirmingDelete ? 'Tap again to delete' : 'Delete'}</Text>
+            <Text style={styles.deleteText}>{confirmingDelete ? t.form.deleteConfirmWeb : t.form.delete}</Text>
           </Pressable>
         )}
       </ScrollView>
